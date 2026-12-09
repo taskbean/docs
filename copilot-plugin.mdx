@@ -4,7 +4,7 @@ description: "Install, update, and remove the Taskbean GitHub Copilot plugin, an
 keywords: ["Taskbean Copilot plugin", "Taskbean Dashboard", "canvas", "GitHub Copilot", "observe_evidence"]
 ---
 
-Taskbean 0.7 packages the Agent Skill and the Taskbean Dashboard canvas as one GitHub Copilot plugin. The Dashboard canvas is the human-facing surface: it runs inside the GitHub Copilot app and reads and writes the same `~/.taskbean/taskbean.db` ledger as the `bean` CLI.
+Taskbean 0.7 packages the Agent Skill and the Taskbean Dashboard canvas as one GitHub Copilot plugin. The Dashboard canvas is intended as the human-facing surface inside the GitHub Copilot app and uses the same `~/.taskbean/taskbean.db` ledger as the `bean` CLI.
 
 The plugin loads the skill and the canvas, **not the CLI**. Install the CLI separately. No plugin hook installs npm packages or captures tasks automatically.
 
@@ -15,7 +15,7 @@ The plugin loads the skill and the canvas, **not the CLI**. Install the CLI sepa
 - A local Copilot host with legacy plugin extension and canvas support
 
 <Warning>
-  Cloud sessions and other clients are not supported canvas hosts for this package.
+  Canvas loading in the GitHub Copilot app still requires isolated host verification. Cloud sessions and other clients are not supported canvas hosts for this package.
 </Warning>
 
 ## Install the plugin
@@ -30,9 +30,9 @@ copilot plugin install taskbean@taskbean
 copilot plugin list --json
 ```
 
-In the GitHub Copilot app, use **Customize** to add the Taskbean marketplace and install its plugin. Adding a marketplace alone does not install or enable a plugin.
+In the GitHub Copilot app, use **Customize** to add the Taskbean marketplace and install its plugin. Adding a marketplace alone does not install or enable a plugin. Installing the CLI alone does not enable the canvas.
 
-Open a new session, check that the Taskbean skill and the `taskbean-dashboard` canvas are available, and invoke the canvas `get_availability` action to check its provider. Activation depends on host policy and session settings.
+Open a new session and check whether the Taskbean skill and the `taskbean-dashboard` canvas are available. If the canvas is available, invoke its `get_availability` action to check its provider. Activation depends on host policy and session settings; installation does not establish that the packaged canvas loads in the app.
 
 ## Check CLI compatibility
 
@@ -84,7 +84,7 @@ Neither command uninstalls the separate CLI or deletes `~/.taskbean/taskbean.db`
 
 ## Use the Dashboard canvas
 
-The canvas reads the ledger through `bean --json`, groups work by Workspace, and keeps task writes on the CLI so the canvas and CLI stay consistent.
+The canvas reads the ledger through CLI subcommands with `--json`, such as `bean list --all --json`, groups work by Workspace, and keeps task writes on the CLI so the canvas and CLI stay consistent.
 
 | Area | What you can do |
 | --- | --- |
@@ -115,4 +115,4 @@ The canvas lists the results under **Suggested evidence** as "Not accepted outco
 
 Each canvas server binds only to `127.0.0.1` on a random port. Browser action requests require a per-server capability token, the exact loopback Host, a matching Origin when present, and a JSON content type. Cross-origin requests and simple form posts are rejected.
 
-This boundary protects against browser-based attacks. It doesn't protect against malicious local processes, compromised host code, or anyone who already has the canvas bootstrap URL. Don't share that URL.
+This boundary protects against browser CSRF and DNS rebinding. It doesn't protect against script injection in the authorized page, malicious local processes, compromised host/SDK code, or anyone who already has the canvas bootstrap URL. Don't share that URL.

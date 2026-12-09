@@ -18,7 +18,7 @@ Taskbean is a local-first task manager for developers who work with coding agent
 flowchart LR
   Agent["Coding agent"] -->|"Agent Skill"| CLI["bean CLI"]
   CLI --> DB[("~/.taskbean/taskbean.db")]
-  Canvas["Dashboard canvas"] -->|"bean --json"| CLI
+  Canvas["Dashboard canvas"] -->|"CLI subcommands with --json"| CLI
 ```
 
 All parts read and write the same local SQLite database. The CLI works on Windows, macOS, and Linux. The Copilot plugin bundles the Agent Skill and Dashboard canvas; you install the CLI separately.

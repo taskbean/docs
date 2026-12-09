@@ -12,7 +12,7 @@ Taskbean has three parts backed by one local data model. The Agent Skill and Das
 | Agent Skill | Coding agents | Tell the agent when to record one outcome, correct it, or report |
 | Dashboard canvas | Developers, inside the GitHub Copilot app | Review and filter Tasks, add, start, block, and complete Tasks, open session and pull request links, collect observe-only evidence, and generate a weekly report |
 
-All parts use `~/.taskbean/taskbean.db`. The Dashboard canvas reads and writes it through `bean --json`. Set `TASKBEAN_HOME` to move the Taskbean data directory or `TASKBEAN_DB` to override the database path.
+All parts use `~/.taskbean/taskbean.db`. The Dashboard canvas reads and writes it through CLI subcommands with `--json`, such as `bean list --all --json`. Set `TASKBEAN_HOME` to move the Taskbean data directory or `TASKBEAN_DB` to override the database path.
 
 <Note>
   The older desktop PWA in the repository's `app/` directory is legacy. It is not shipped, tested, or supported by the plugin. See [Desktop app (legacy)](/app/getting-started).

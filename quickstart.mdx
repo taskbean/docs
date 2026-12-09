@@ -56,14 +56,14 @@ See [Agent Skill](/cli/agent-skill) for detection behavior, agent-specific insta
 
   <Step title="Install the Copilot plugin">
 
-Add the Taskbean marketplace and install the plugin, which loads the Agent Skill and the Taskbean Dashboard canvas:
+The plugin packages the Agent Skill and the Taskbean Dashboard canvas. In Copilot CLI, add the Taskbean marketplace and install the plugin:
 
 ```powershell
 copilot plugin marketplace add taskbean/taskbean
 copilot plugin install taskbean@taskbean
 ```
 
-Open a new session in the GitHub Copilot app to use the canvas. See [Copilot plugin and Dashboard canvas](/copilot-plugin) for host requirements, the CLI compatibility check, updates, and removal.
+In the GitHub Copilot app, use **Customize** to add the Taskbean marketplace and install its plugin. Installing the CLI alone does not enable the canvas. Open a new session and check whether the skill and canvas are available; packaged canvas loading in the app still requires isolated host verification. See [Copilot plugin and Dashboard canvas](/copilot-plugin) for host requirements, the CLI compatibility check, updates, and removal.
   </Step>
 </Steps>
 
