@@ -2,7 +2,7 @@
 
 ## Description
 
-Taskbean is a local-first task manager for developers whose daily work includes coding agents. Its CLI lets agents record work as they perform it. Its desktop app lets developers review tasks, plan work, reconcile agent evidence, manage reminders, and produce reports without sending work data to a cloud service.
+Taskbean is a local-first task manager for developers whose daily work includes coding agents, packaged as a GitHub Copilot plugin. Its CLI and Agent Skill let agents record work as they perform it. Its Dashboard canvas lets developers review, update, and report on tasks inside the GitHub Copilot app, and collect observe-only session evidence for review, without sending work data to a cloud service. The older desktop PWA is legacy and unsupported.
 
 ## Primary audience
 
@@ -10,10 +10,10 @@ Developers who work locally across repositories with GitHub Copilot, Claude, or 
 
 ## Jobs to be done
 
-- Install Taskbean and connect it to local agent workflows.
+- Install the Taskbean CLI and Copilot plugin and connect them to local agent workflows.
 - Record, update, block, complete, and report tasks from the CLI.
 - Understand how Projects, Workspaces, Agent Sessions, and Tasks relate.
-- Review agent-created work and supporting evidence in the desktop app.
+- Review agent-created work and supporting evidence in the Dashboard canvas.
 - Reconcile missed work and produce report-ready summaries.
 - Keep task and usage data on the local machine.
 

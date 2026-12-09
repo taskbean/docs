@@ -1,0 +1,118 @@
+---
+title: "Copilot plugin and Dashboard canvas"
+description: "Install, update, and remove the Taskbean GitHub Copilot plugin, and use its Dashboard canvas to review, update, and report on local Tasks."
+keywords: ["Taskbean Copilot plugin", "Taskbean Dashboard", "canvas", "GitHub Copilot", "observe_evidence"]
+---
+
+Taskbean 0.7 packages the Agent Skill and the Taskbean Dashboard canvas as one GitHub Copilot plugin. The Dashboard canvas is the human-facing surface: it runs inside the GitHub Copilot app and reads and writes the same `~/.taskbean/taskbean.db` ledger as the `bean` CLI.
+
+The plugin loads the skill and the canvas, **not the CLI**. Install the CLI separately. No plugin hook installs npm packages or captures tasks automatically.
+
+## Prerequisites
+
+- Node.js 22.13.0 or later, and npm
+- The Taskbean CLI, installed separately (see [Install the CLI](/cli/installation))
+- A local Copilot host with legacy plugin extension and canvas support
+
+<Warning>
+  Cloud sessions and other clients are not supported canvas hosts for this package.
+</Warning>
+
+## Install the plugin
+
+Install the CLI, confirm its version, then add the Taskbean marketplace and install the plugin:
+
+```powershell
+npm install -g taskbean@0.7.0
+bean --version
+copilot plugin marketplace add taskbean/taskbean
+copilot plugin install taskbean@taskbean
+copilot plugin list --json
+```
+
+In the GitHub Copilot app, use **Customize** to add the Taskbean marketplace and install its plugin. Adding a marketplace alone does not install or enable a plugin.
+
+Open a new session, check that the Taskbean skill and the `taskbean-dashboard` canvas are available, and invoke the canvas `get_availability` action to check its provider. Activation depends on host policy and session settings.
+
+## Check CLI compatibility
+
+The canvas **Collect evidence (observe only)** action needs a CLI that implements both `chronicle suggestions` and `chronicle reconcile --observe --json`. The published 0.6.0 package does not include reconciliation, so it cannot run this action. Check the installed CLI's actual capability before you rely on it:
+
+```bash
+bean chronicle reconcile --help
+```
+
+A version string by itself does not prove that a particular build includes these commands.
+
+## Update the plugin
+
+Refresh the marketplace catalog and update both plugin components:
+
+```powershell
+copilot plugin marketplace update taskbean
+copilot plugin update taskbean
+```
+
+To update at session start, set `autoUpdate: true` on the Taskbean entry in your user `extraKnownMarketplaces` settings. Repository settings cannot opt in, and SDK and server sessions do not auto-update.
+
+The plugin update does not update the CLI. Update the CLI through its own installation channel (see [Upgrade the CLI](/cli/installation)) and keep `bean --version` aligned with the installed plugin.
+
+## Migrate from older copies
+
+Installing the plugin leaves existing user and project extensions, customized skills, and task data untouched. It does not remove older copies of the dashboard or change global Git excludes.
+
+- Older copies can expose duplicate providers. Check the extension ID before you invoke canvas actions.
+- Back up and review customized copies before you manually disable or remove them.
+- Don't copy the dashboard into every repository.
+- Older user-extension copies show **Resume** and **Review blocker** as detail toggles that never navigate. Replace them to get working links.
+
+## Disable or remove the plugin
+
+To return to an older reviewed provider, disable the plugin:
+
+```powershell
+copilot plugin disable taskbean
+```
+
+To remove the plugin:
+
+```powershell
+copilot plugin uninstall taskbean
+```
+
+Neither command uninstalls the separate CLI or deletes `~/.taskbean/taskbean.db`. Don't use a Taskbean data-removal command to roll back the plugin.
+
+## Use the Dashboard canvas
+
+The canvas reads the ledger through `bean --json`, groups work by Workspace, and keeps task writes on the CLI so the canvas and CLI stay consistent.
+
+| Area | What you can do |
+| --- | --- |
+| Board | Filter by period, status, and Workspace, search work, and see pending, in-progress, blocked, and done Tasks |
+| **Add task** | Add a Task to the current or default Project, or pick a stored Project |
+| Row actions | Select **Start**, or use the row menu to **Mark in progress**, **Mark blocked**, or **Mark done** |
+| **Weekly evidence** | Select **Generate report JSON** to build a report |
+| Links | Select **Resume**, **Review blocker**, or **Open PR** to start a system link launcher |
+| **Suggested evidence** | Select **Collect evidence (observe only)** to gather pending suggestions from local session metadata |
+
+### Session and pull request links
+
+The canvas cannot open `ghapp://` links itself, so **Resume**, **Review blocker**, and **Open PR** ask the operating system to open a trusted, allowlisted link after you select them:
+
+- Session links use `ghapp://sessions/<id>`.
+- Pull request links always use a validated HTTPS GitHub pull request URL.
+- Bare repository and issue links are blocked.
+
+The result confirms only that the launcher process started. It can't confirm that a handler accepted the link or that the target opened, so check the Copilot app or browser yourself. Opening a link never sends a message or changes a Task.
+
+### Collect evidence
+
+**Collect evidence (observe only)** runs `bean chronicle reconcile --observe --json`. It reads local Copilot session metadata and writes only pending suggestions, unlinked evidence, and a checkpoint. It never creates, links, completes, or edits Tasks.
+
+The canvas lists the results under **Suggested evidence** as "Not accepted outcomes", with each item labeled **Suggestion**. The canvas never accepts suggestions for you. Approve, link, or ignore them in the CLI review flow. See [Chronicle CLI workflow](/chronicle/cli-workflow).
+
+## Local security boundary
+
+Each canvas server binds only to `127.0.0.1` on a random port. Browser action requests require a per-server capability token, the exact loopback Host, a matching Origin when present, and a JSON content type. Cross-origin requests and simple form posts are rejected.
+
+This boundary protects against browser-based attacks. It doesn't protect against malicious local processes, compromised host code, or anyone who already has the canvas bootstrap URL. Don't share that URL.

@@ -52,6 +52,12 @@
             ]
           },
           {
+            "group": "Copilot plugin",
+            "pages": [
+              "copilot-plugin"
+            ]
+          },
+          {
             "group": "CLI",
             "pages": [
               "cli/installation",
@@ -63,7 +69,7 @@
             ]
           },
           {
-            "group": "Desktop app",
+            "group": "Desktop app (legacy)",
             "pages": [
               "app/getting-started",
               "app/configuration",

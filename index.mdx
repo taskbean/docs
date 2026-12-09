@@ -4,32 +4,41 @@ description: "Use Taskbean to make coding-agent work visible, reviewable, and re
 keywords: ["taskbean", "coding agents", "local-first task management", "agent tasks"]
 ---
 
-Taskbean is a local-first task manager for developers who work with coding agents. It gives agents a CLI for recording work and gives you a desktop app for reviewing tasks, evidence, usage, reminders, and reports.
+Taskbean is a local-first task manager for developers who work with coding agents, packaged as a GitHub Copilot plugin. It gives agents a CLI and an Agent Skill for recording work, and gives you a Dashboard canvas inside the GitHub Copilot app for reviewing, updating, and reporting on Tasks.
 
-## Two halves, one local record
+## Three parts, one local record
+
+| Part | For | Does |
+| --- | --- | --- |
+| `bean` CLI | Agents and scripts | Stores outcomes and evidence, and builds reports |
+| Agent Skill | The agent | Tells the agent when to record one outcome, correct it, or report |
+| Dashboard canvas | You, inside the GitHub Copilot app | Board, quick add, start, block, and complete, session and pull request links, observe-only evidence, and weekly report |
 
 ```mermaid
 flowchart LR
-  Agent["Coding agent"] --> CLI["bean CLI"]
-  Developer["Developer"] --> App["Desktop PWA"]
+  Agent["Coding agent"] -->|"Agent Skill"| CLI["bean CLI"]
   CLI --> DB[("~/.taskbean/taskbean.db")]
-  App --> DB
+  Canvas["Dashboard canvas"] -->|"bean --json"| CLI
 ```
 
-The `bean` CLI and desktop app share the same local SQLite database. The CLI works on Windows, macOS, and Linux. The desktop app includes Windows-specific local AI and notification dependencies, so do not treat its platform support as identical to the CLI.
+All parts read and write the same local SQLite database. The CLI works on Windows, macOS, and Linux. The Copilot plugin bundles the Agent Skill and Dashboard canvas; you install the CLI separately.
+
+<Note>
+  The older desktop PWA is no longer part of Taskbean's direction. Its code stays in the repository, but it is not shipped, tested, or supported by the plugin. Its pages remain under [Desktop app (legacy)](/app/getting-started) for reference.
+</Note>
 
 <CardGroup cols={2}>
   <Card title="Start in five minutes" icon="rocket" href="/quickstart">
-    Install the CLI, record a task, add the Agent Skill, and open the app.
+    Install the CLI, record a task, add the Agent Skill, and install the Copilot plugin.
+  </Card>
+  <Card title="Install the Copilot plugin" icon="github" href="/copilot-plugin">
+    Add the Dashboard canvas to the GitHub Copilot app and check CLI compatibility.
   </Card>
   <Card title="Understand the model" icon="diagram-project" href="/concepts/architecture">
     Learn how Projects, Workspaces, Agent Sessions, Tasks, and evidence fit together.
   </Card>
   <Card title="Use the CLI" icon="terminal" href="/cli/lifecycle">
     Track task lifecycle, reports, projects, Chronicle evidence, and skill updates.
-  </Card>
-  <Card title="Use the desktop app" icon="desktop" href="/app/getting-started">
-    Review local work, use on-device AI, manage reminders, and inspect telemetry.
   </Card>
 </CardGroup>
 
