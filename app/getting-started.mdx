@@ -1,20 +1,20 @@
 ---
-title: "Get started with the desktop app"
-description: "Launch the Taskbean desktop PWA with Portless, Python, or the Windows launcher and check backend readiness."
-keywords: ["Taskbean desktop app", "Portless", "Foundry Local", "PWA"]
+title: "Get started with the desktop app (legacy)"
+description: "Launch the legacy Taskbean desktop PWA, which is not shipped, tested, or supported by the Copilot plugin, and check backend readiness."
+keywords: ["Taskbean desktop app", "legacy", "Portless", "Foundry Local", "PWA"]
 ---
 
-The desktop app is the human-facing half of Taskbean. It shares `~/.taskbean/taskbean.db` with the CLI and adds on-device AI, task review, reminders, agent usage, Chronicle review, and telemetry.
-
 <Warning>
-  The current app dependency set is Windows-oriented. The `bean` CLI remains the cross-platform surface.
+  The desktop PWA is legacy. It is no longer part of Taskbean's direction: its code stays in the `taskbean/taskbean` repository, but it is not shipped, tested, or supported by the Taskbean Copilot plugin. Use the [Copilot plugin and Dashboard canvas](/copilot-plugin) to review and manage Tasks.
 </Warning>
+
+The desktop app shares `~/.taskbean/taskbean.db` with the CLI and adds on-device AI, task review, reminders, agent usage, Chronicle review, and telemetry. Its dependency set is Windows-oriented. The `bean` CLI remains the cross-platform surface.
 
 ## Prerequisites
 
 - Windows 10 or 11
 - Python 3.10 or later
-- [Foundry Local](https://github.com/microsoft/Foundry-Local)
+- Foundry Local
 - Node.js 24 or later only when you use the Portless path
 - Docker only when you want the optional Jaeger trace view
 

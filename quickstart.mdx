@@ -1,14 +1,14 @@
 ---
 title: "Quickstart"
-description: "Install Taskbean, record your first task, add the Agent Skill, and launch the local desktop app."
-keywords: ["taskbean quickstart", "bean CLI", "Agent Skill", "desktop app"]
+description: "Install the Taskbean CLI, record your first task, add the Agent Skill, and install the Taskbean Copilot plugin."
+keywords: ["taskbean quickstart", "bean CLI", "Agent Skill", "Copilot plugin"]
 ---
 
 ## Prerequisites
 
 - Node.js 22.13.0 or later for the npm CLI package
 - A terminal in a Git repository for automatic Project and Workspace attribution
-- Windows 10 or 11, Python 3.10+, and Foundry Local for the current desktop app dependency path
+- A local GitHub Copilot host with canvas support for the Dashboard canvas
 
 <Steps>
   <Step title="Install the CLI">
@@ -54,27 +54,19 @@ bean install --agent auto
 See [Agent Skill](/cli/agent-skill) for detection behavior, agent-specific installs, global installs, and sandbox configuration.
   </Step>
 
-  <Step title="Launch the desktop app">
+  <Step title="Install the Copilot plugin">
 
-From a clone of `taskbean/taskbean`, use the Windows launcher:
+The plugin packages the Agent Skill and the Taskbean Dashboard canvas. In Copilot CLI, add the Taskbean marketplace and install the plugin:
 
 ```powershell
-cd app
-.\launch.ps1
+copilot plugin marketplace add taskbean/taskbean
+copilot plugin install taskbean@taskbean
 ```
 
-Or start the Python backend directly:
-
-```bash
-cd app/agent
-pip install -r requirements.txt
-python main.py
-```
-
-Open `http://127.0.0.1:8275`. The app reads the same `~/.taskbean/taskbean.db` file as the CLI.
+In the GitHub Copilot app, use **Customize** to add the Taskbean marketplace and install its plugin. Installing the CLI alone does not enable the canvas. Open a new session and check whether the skill and canvas are available; packaged canvas loading in the app still requires isolated host verification. See [Copilot plugin and Dashboard canvas](/copilot-plugin) for host requirements, the CLI compatibility check, updates, and removal.
   </Step>
 </Steps>
 
-<Info>
-  The first local model download can take several minutes. Check `GET /api/health` for process state and `GET /api/ready` for model readiness.
-</Info>
+<Note>
+  The older desktop PWA is legacy and is not supported by the plugin. See [Desktop app (legacy)](/app/getting-started) only if you maintain an existing install.
+</Note>

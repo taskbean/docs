@@ -1,17 +1,22 @@
 ---
 title: "Architecture"
-description: "Understand how the Taskbean CLI, desktop app, local database, Projects, Workspaces, and Agent Sessions connect."
-keywords: ["Taskbean architecture", "SQLite", "Projects", "Workspaces", "Agent Sessions"]
+description: "Understand how the Taskbean CLI, Agent Skill, Dashboard canvas, local database, Projects, Workspaces, and Agent Sessions connect."
+keywords: ["Taskbean architecture", "SQLite", "Copilot plugin", "Projects", "Workspaces", "Agent Sessions"]
 ---
 
-Taskbean has two product surfaces backed by one local data model.
+Taskbean has three parts backed by one local data model. The Agent Skill and Dashboard canvas ship together as the [Taskbean Copilot plugin](/copilot-plugin); the CLI is a separate install.
 
-| Surface | Primary user | Responsibility |
+| Part | Primary user | Responsibility |
 | --- | --- | --- |
 | `bean` CLI | Coding agents and terminal users | Record and update tasks, manage Projects and Workspaces, install the Agent Skill, reconcile Chronicle evidence, and generate reports |
-| Desktop PWA | Developers | Review tasks and evidence, use on-device AI, inspect agent usage, manage reminders, and explore telemetry |
+| Agent Skill | Coding agents | Tell the agent when to record one outcome, correct it, or report |
+| Dashboard canvas | Developers, inside the GitHub Copilot app | Review and filter Tasks, add, start, block, and complete Tasks, open session and pull request links, collect observe-only evidence, and generate a weekly report |
 
-Both surfaces use `~/.taskbean/taskbean.db`. Set `TASKBEAN_HOME` to move the Taskbean data directory or `TASKBEAN_DB` to override the database path.
+All parts use `~/.taskbean/taskbean.db`. The Dashboard canvas reads and writes it through CLI subcommands with `--json`, such as `bean list --all --json`. Set `TASKBEAN_HOME` to move the Taskbean data directory or `TASKBEAN_DB` to override the database path.
+
+<Note>
+  The older desktop PWA in the repository's `app/` directory is legacy. It is not shipped, tested, or supported by the plugin. See [Desktop app (legacy)](/app/getting-started).
+</Note>
 
 ## Identity and attribution
 
@@ -34,8 +39,8 @@ Read the [glossary](/concepts/glossary) before designing integrations that creat
 
 ## Independent versions
 
-The CLI, desktop app, and Agent Skill can version independently. Use `bean --version` for the CLI and `GET /api/version` for the app. Follow [GitHub releases](https://github.com/taskbean/taskbean/releases) instead of relying on a hand-maintained version table.
+The CLI, Copilot plugin, and legacy desktop app can version independently. Use `bean --version` for the CLI and `copilot plugin list --json` for the installed plugin, and keep them aligned. Follow [GitHub releases](https://github.com/taskbean/taskbean/releases) instead of relying on a hand-maintained version table.
 
 ## Platform boundary
 
-The CLI package and compiled binaries target Windows, macOS, and Linux. The current desktop app dependency set includes Windows ML, WMI, PDH, Windows toast notifications, and PowerShell protocol registration. Treat those app capabilities as Windows-specific unless current source proves otherwise.
+The CLI package and compiled binaries target Windows, macOS, and Linux. The Dashboard canvas requires a local Copilot host with canvas support; cloud sessions are not supported canvas hosts. The legacy desktop app dependency set includes Windows ML, WMI, PDH, Windows toast notifications, and PowerShell protocol registration.
