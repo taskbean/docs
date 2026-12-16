@@ -1,7 +1,7 @@
 ---
 title: "Projects and Workspaces"
-description: "Track physical Workspaces, manage logical Projects, and control Project visibility and primary paths."
-keywords: ["bean track", "bean projects", "Taskbean Workspace", "Project Key"]
+description: "Track physical Workspaces, manage logical Projects, control Project visibility and primary paths, and check or recover event history."
+keywords: ["bean track", "bean projects", "Taskbean Workspace", "Project Key", "bean rebuild", "bean migrate-events"]
 ---
 
 Taskbean separates logical Projects from physical Workspaces. Read the [glossary](/concepts/glossary) before automating project management.
@@ -47,3 +47,62 @@ bean projects delete taskbean/docs --confirm --keep-files
 `--confirm` is required. Add `--keep-files` when you only want to delete the Project database record.
 
 Without `--keep-files`, Taskbean also removes the Workspace's `.taskbean.json` and installed Taskbean skill directories. It does not delete the checkout, worktree, or repository.
+
+## Review event history and recovery
+
+Each Tracked Workspace keeps an event history in `.taskbean/events.jsonl`. If a project cache exists at `.taskbean/tasks.db`, Taskbean also updates it when a Task changes. Both writes happen separately from the global SQLite transaction. An error on stderr means the history or cache might be incomplete.
+
+Without `--all`, `bean list` reads the project cache when one exists and fails if the cache can't be read. `bean rebuild` doesn't change the global ledger's Tasks; `--write` only records the cache path for the Project.
+
+Both commands below accept `--project <path>` (default: the current directory) and `--json`. They exit with an `untracked` error when the Workspace isn't tracked. Malformed events, or events from a newer schema version, make both commands fail without changing the history or cache.
+
+<Warning>
+  Back up the project files, including the `.taskbean` folder, and review the history, global ledger, and project cache before taking any recovery action.
+</Warning>
+
+### Check history and cache
+
+```bash
+bean rebuild --json
+bean rebuild --project ../another-checkout --json
+```
+
+The report compares both files with the global ledger for the Project:
+
+| Field | Values | Meaning |
+| --- | --- | --- |
+| `status` | `in_sync`, `drift` | Whether replaying the event history matches the global ledger. |
+| `cache.status` | `missing`, `in_sync`, `stale`, `unreadable` | Whether the project cache exists, matches the global ledger, differs from it, or can't be read. |
+
+The report also lists drifted Task IDs in `drift.missingInReplay`, `drift.missingInLive`, and `drift.mismatched`, and cache differences in `cache.missing`, `cache.extra`, and `cache.mismatched`.
+
+Drift checks cover recorded lifecycle status, title, priority, notes, due date, tags, and reminder fields. Fields absent from older events are taken from matching global rows when possible, so a clean check can't prove the history is complete.
+
+### Add missing creation events
+
+```bash
+bean migrate-events --json
+```
+
+Earlier Taskbean versions could change Tasks without writing events. `bean migrate-events` adds synthetic events only for Tasks that have no creation event. You can run it more than once; Tasks that already have creation events are skipped.
+
+It doesn't invent missing transitions or removals. When history still differs from the global ledger, the result has `status: "incomplete"` and an `unreconstructed` object that lists the affected Task IDs. Otherwise `status` is `ok`.
+
+### Rebuild the project cache
+
+```bash
+bean rebuild --write --json
+```
+
+`--write` replays the event history into `.taskbean/tasks.db`, creating the cache if needed. It only adds missing rows and refuses to overwrite existing cache data:
+
+| Error | Exit code | Cause |
+| --- | --- | --- |
+| `replay_unsafe` | `1` | Event history differs from the global ledger, so replay could omit, resurrect, or revert Tasks. |
+| `cache_unsafe` | `1` | History is in sync, but the cache is unreadable or has rows or values that the rebuild would overwrite. |
+
+The project cache isn't changed when Taskbean refuses. There is no override for either refusal.
+
+<Note>
+  Taskbean 0.5.2 and earlier don't refuse drift. Their `bean rebuild --write` can still write an outdated project cache.
+</Note>
